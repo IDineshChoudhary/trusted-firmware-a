@@ -12,7 +12,10 @@
 
 /* HW power-state indices selectable via pcu_cpu_select_mode()/pcu_l3_select_mode(). */
 #define PCU_PWR_IDX_RUN			(-1)
-#define PCU_PWR_IDX_PWR_COLLAPSE	4U
+#define PCU_PWR_IDX_C3			3U
+#define PCU_PWR_IDX_C4			4U
+#define PCU_PWR_IDX_D4			4U
+#define PCU_PWR_IDX_PWR_COLLAPSE	PCU_PWR_IDX_C4
 
 /*
  * One-time boot init: loads the CPU/L3/RIMPS opcode sequences into their

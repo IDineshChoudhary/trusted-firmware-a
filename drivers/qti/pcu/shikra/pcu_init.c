@@ -244,30 +244,6 @@ static void pcu_program_saw4(void)
 	mmio_write_32(SILVER_SAW4_SRM_PMIC_DATA_n(1U), 0x00030000U);
 }
 
-/*
- * Enables the RIMPS opcode sequencer: top-level block enable, the MUC clock
- * domain that gates it, and the RIMPS_EN bit in each clock domain. This does
- * NOT load or start the separate CPUCP RISC-V firmware used for OSM/DCVS.
- */
-static void pcu_enable_rimps(void)
-{
-	mmio_setbits_32(RIMPSTOP_GLOBAL_ENABLE, RIMPSTOP_GLOBAL_ENABLE_BMSK);
-
-	mmio_clrsetbits_32(RIMPSFAST_RIMPS_MUC_CLK_CTRL,
-			   RIMPSFAST_MUC_CLK_CTRL_CPU_PCU_SEQ_HALT_BMSK,
-			   0U);
-	mmio_setbits_32(RIMPSFAST_RIMPS_MUC_CLK_CTRL,
-			RIMPSFAST_MUC_CLK_CTRL_CORE_SS_CLK_EN_BMSK |
-			RIMPSFAST_MUC_CLK_CTRL_CORE_CLK_EN_BMSK);
-
-	mmio_setbits_32(RIMPSSLOW_RIMPS_ENABLE(RIMPSSLOW_CLKDOM0_BASE),
-			RIMPSSLOW_RIMPS_ENABLE_RIMPS_EN_BMSK);
-	mmio_setbits_32(RIMPSSLOW_RIMPS_ENABLE(RIMPSSLOW_CLKDOM1_BASE),
-			RIMPSSLOW_RIMPS_ENABLE_RIMPS_EN_BMSK);
-	mmio_setbits_32(RIMPSSLOW_RIMPS_ENABLE(RIMPSSLOW_CLKDOM2_BASE),
-			RIMPSSLOW_RIMPS_ENABLE_RIMPS_EN_BMSK);
-}
-
 void pcu_sequencer_init(void)
 {
 	pcu_load_cpu_l3_sequences();
@@ -275,7 +251,6 @@ void pcu_sequencer_init(void)
 	pcu_program_cpu_branch_addrs();
 	pcu_program_lpm_counters();
 	pcu_program_saw4();
-	pcu_enable_rimps();
 }
 
 static void pcu_select_mode(uintptr_t seq_ctl_reg, int pwr_idx, uint32_t start_addr)
